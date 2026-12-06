@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catalogue Di Sản Kiến Trúc Chùa Khmer</title>
-  <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <link rel="icon" href="avatar.png">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,13 +27,13 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     .page {
-      background-color: transparent;
+      background-color: #eadfb8; /* màu nền khi ảnh chưa tải xong */
       overflow: hidden;
     }
     .page img {
       width: 100%;
       height: 100%;
-      object-fit: cover; 
+      object-fit: cover;
       display: block;
     }
     .controls {
@@ -47,7 +47,7 @@
     button {
       padding: 8px 18px;
       background: #ff8c00;
-      color: rgb(255, 255, 255);
+      color: #fff;
       border: none;
       border-radius: 9999px;
       cursor: pointer;
@@ -55,13 +55,8 @@
       font-size: 14px;
       transition: background 0.2s;
     }
-    h1 {
-      text-align: center;
-      color:#000000;
-
-    }
     button:hover { background: #e07b00; }
-    .page-info { color: #000000; font-size: 15px; }
+    .page-info { color: #000; font-size: 15px; }
 
     @media (max-width: 768px) {
       body { padding: 10px; }
@@ -84,47 +79,63 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const bookContainer = document.getElementById('book');
-      const totalPages = 32;
+      const totalPages = 32;   // đổi số này nếu catalogue có số trang khác
+      const PRELOAD_AHEAD = 4; // số trang nạp trước khi lật
+
+      const imgs = [];
+      const loaded = new Set();
+      const src = (i) => `./pages/${String(i).padStart(2, '0')}.webp`;
+
+      function loadPage(i) { // i bắt đầu từ 1
+        if (i < 1 || i > totalPages || loaded.has(i)) return;
+        loaded.add(i);
+        imgs[i - 1].src = src(i);
+      }
+
+      function loadAround(current) { // current bắt đầu từ 0
+        for (let i = current - 1; i <= current + PRELOAD_AHEAD; i++) {
+          loadPage(i + 1);
+        }
+      }
 
       for (let i = 1; i <= totalPages; i++) {
         const pageDiv = document.createElement('div');
         pageDiv.className = 'page';
-        
-        if (i === 1) {
-          pageDiv.setAttribute('data-density', 'hard');
-        }
-        const fileName = String(i).padStart(2, '0') + '.webp';
-        
+        if (i === 1) pageDiv.setAttribute('data-density', 'hard');
+
         const img = document.createElement('img');
-        img.src = `./pages/${fileName}`;
         img.alt = `Trang ${i}`;
+        img.decoding = 'async';
+        imgs.push(img);
 
         pageDiv.appendChild(img);
         bookContainer.appendChild(pageDiv);
       }
 
-        const pageFlip = new St.PageFlip(bookContainer, {
-          width: 800,        
-          height: 565.999,        
-          size: "stretch",
-          minWidth: 300,
-          maxWidth: 1200,
-          minHeight: 212,     
-          maxHeight: 848,    
-          maxShadowOpacity: 0.5,
-          showCover: true,
-          mobileScrollSupport: true,
-          display: "auto"
-        });
-
+      const pageFlip = new St.PageFlip(bookContainer, {
+        width: 800,
+        height: 566,
+        size: "stretch",
+        minWidth: 300,
+        maxWidth: 1200,
+        minHeight: 212,
+        maxHeight: 848,
+        maxShadowOpacity: 0.3,
+        showCover: true,
+        mobileScrollSupport: true,
+        display: "auto"
+      });
 
       pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+      loadAround(0);
 
       document.getElementById('btn-prev').addEventListener('click', () => pageFlip.flipPrev());
       document.getElementById('btn-next').addEventListener('click', () => pageFlip.flipNext());
 
       pageFlip.on('flip', (e) => {
-        document.getElementById('page-num').innerText = `Trang ${e.data + 1} / ${pageFlip.getPageCount()}`;
+        document.getElementById('page-num').innerText =
+          `Trang ${e.data + 1} / ${pageFlip.getPageCount()}`;
+        loadAround(e.data);
       });
     });
   </script>
