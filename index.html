@@ -77,14 +77,14 @@
 
   <div class="controls">
     <button id="btn-prev">‹ Trang trước</button>
-    <span class="page-info" id="page-num">Trang 1 / 30</span>
+    <span class="page-info" id="page-num">Trang 1 / 32</span>
     <button id="btn-next">Trang sau ›</button>
   </div>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const bookContainer = document.getElementById('book');
-      const totalPages = 30;
+      const totalPages = 32;
 
       for (let i = 1; i <= totalPages; i++) {
         const pageDiv = document.createElement('div');
@@ -103,19 +103,20 @@
         bookContainer.appendChild(pageDiv);
       }
 
-      const pageFlip = new St.PageFlip(bookContainer, {
-        width: 800,        
-        height: 450,       
-        size: "stretch",
-        minWidth: 300,
-        maxWidth: 1200,
-        minHeight: 168,
-        maxHeight: 675,
-        maxShadowOpacity: 0.5,
-        showCover: true,   
-        mobileScrollSupport: true,
-        display: "auto"
-      });
+        const pageFlip = new St.PageFlip(bookContainer, {
+          width: 800,        
+          height: 566,        
+          size: "stretch",
+          minWidth: 300,
+          maxWidth: 1200,
+          minHeight: 212,     
+          maxHeight: 848,    
+          maxShadowOpacity: 0.5,
+          showCover: true,
+          mobileScrollSupport: true,
+          display: "auto"
+        });
+
 
       pageFlip.loadFromHTML(document.querySelectorAll('.page'));
 
